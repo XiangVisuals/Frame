@@ -304,20 +304,38 @@ class AppController {
     }
 
     restoreTheme() {
-        try {
-            const saved = localStorage.getItem('xv-studio-theme');
-            if (saved === 'dark') this.toggleDarkMode(true);
-        } catch (e) {}
+        const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+        let saved = null;
+        try { saved = localStorage.getItem('xv-studio-theme'); } catch (e) {}
+
+        const initialDark = saved ? (saved === 'dark') : !!(mq && mq.matches);
+        this.toggleDarkMode(initialDark, false);
+
+        // 实时监听设备系统深浅色切换（如 macOS/iOS 日落自动切换深色模式）
+        if (mq) {
+            const onSystemChange = (e) => {
+                try { localStorage.removeItem('xv-studio-theme'); } catch (err) {}
+                this.toggleDarkMode(e.matches, false);
+            };
+            if (typeof mq.addEventListener === 'function') mq.addEventListener('change', onSystemChange);
+            else if (typeof mq.addListener === 'function') mq.addListener(onSystemChange);
+        }
     }
 
-    toggleDarkMode(forceState = null) {
+    toggleDarkMode(forceState = null, persist = true) {
         this.state.darkMode = forceState !== null ? forceState : !this.state.darkMode;
         document.body.classList.toggle('dark-mode', this.state.darkMode);
-        try {
-            localStorage.setItem('xv-studio-theme', this.state.darkMode ? 'dark' : 'light');
-        } catch (e) {}
 
-        const icon = this.dom.btnStudioTheme.querySelector('i');
+        const metaTheme = document.getElementById('metaThemeColor');
+        if (metaTheme) metaTheme.setAttribute('content', this.state.darkMode ? '#09090b' : '#ffffff');
+
+        if (persist) {
+            try {
+                localStorage.setItem('xv-studio-theme', this.state.darkMode ? 'dark' : 'light');
+            } catch (e) {}
+        }
+
+        const icon = this.dom.btnStudioTheme?.querySelector('i');
         if (icon) {
             icon.className = this.state.darkMode
                 ? 'fa-solid fa-sun text-[11px]'

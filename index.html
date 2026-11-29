@@ -42,8 +42,23 @@
         }
     </script>
     <link rel="stylesheet" href="./style.css">
+    <meta name="theme-color" id="metaThemeColor" content="#ffffff">
 </head>
 <body class="flex flex-col font-sans select-none">
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('xv-studio-theme');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                var isDark = saved ? (saved === 'dark') : prefersDark;
+                if (isDark) {
+                    document.body.classList.add('dark-mode');
+                    var meta = document.getElementById('metaThemeColor');
+                    if (meta) meta.setAttribute('content', '#09090b');
+                }
+            } catch (e) {}
+        })();
+    </script>
 
     <!-- XIANGVISUALS ARCHITECTURAL SLAT-TO-FRAME PRELOADER (主站建筑切片展开为装裱画框) -->
     <div id="bootPreloader" aria-hidden="true">
